@@ -824,6 +824,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "닫은 스레드 다시 열기",
   "settings.shortcuts.command.previousThread": "이전 스레드",
   "settings.shortcuts.command.nextThread": "다음 스레드",
+  "settings.shortcuts.command.switchThread": "스레드 전환",
   "settings.shortcuts.command.newAgent": "새 에이전트",
   "settings.shortcuts.command.globalSearch": "전체 검색",
   "settings.shortcuts.command.searchChat": "채팅에서 검색",

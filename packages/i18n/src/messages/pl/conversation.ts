@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Przejdź",
   "conversation.globalSearch.hint.close": "Zamknij",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Przełącz wątek",
+  "conversation.threadSwitcher.placeholder": "Szukaj wątków i agentów",
   "conversation.direct.sendFailed": "Wiadomość nie została wysłana.",
   "conversation.direct.markReadFailed": "Nie udało się oznaczyć wiadomości jako przeczytanych.",
   "conversation.direct.label": "Rozmowa prywatna: {name}",

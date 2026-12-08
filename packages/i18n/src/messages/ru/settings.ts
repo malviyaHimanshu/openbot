@@ -868,6 +868,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Снова открыть закрытую ветку",
   "settings.shortcuts.command.previousThread": "Предыдущая ветка",
   "settings.shortcuts.command.nextThread": "Следующая ветка",
+  "settings.shortcuts.command.switchThread": "Переключить ветку",
   "settings.shortcuts.command.newAgent": "Новый агент",
   "settings.shortcuts.command.globalSearch": "Искать везде",
   "settings.shortcuts.command.searchChat": "Искать в чате",

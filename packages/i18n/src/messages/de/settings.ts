@@ -860,6 +860,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Geschlossenen Thread wieder öffnen",
   "settings.shortcuts.command.previousThread": "Vorheriger Thread",
   "settings.shortcuts.command.nextThread": "Nächster Thread",
+  "settings.shortcuts.command.switchThread": "Thread wechseln",
   "settings.shortcuts.command.newAgent": "Neuer Agent",
   "settings.shortcuts.command.globalSearch": "Alles durchsuchen",
   "settings.shortcuts.command.searchChat": "Im Chat suchen",

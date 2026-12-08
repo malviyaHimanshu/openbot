@@ -24,6 +24,8 @@ export const messages = defineMessages("conversation", {
   "conversation.globalSearch.hint.jump": "Jump",
   "conversation.globalSearch.hint.close": "Close",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Switch thread",
+  "conversation.threadSwitcher.placeholder": "Search threads and agents",
   "conversation.direct.sendFailed": "The message was not sent.",
   "conversation.direct.markReadFailed": "Could not mark messages as read.",
   "conversation.direct.label": "Direct conversation with {name}",

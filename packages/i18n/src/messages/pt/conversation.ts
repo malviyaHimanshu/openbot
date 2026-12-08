@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Ir para",
   "conversation.globalSearch.hint.close": "Fechar",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Trocar de tópico",
+  "conversation.threadSwitcher.placeholder": "Pesquisar tópicos e agentes",
   "conversation.direct.sendFailed": "A mensagem não foi enviada.",
   "conversation.direct.markReadFailed": "Não foi possível marcar as mensagens como lidas.",
   "conversation.direct.label": "Conversa direta com {name}",

@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "ข้ามไป",
   "conversation.globalSearch.hint.close": "ปิด",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "สลับเธรด",
+  "conversation.threadSwitcher.placeholder": "ค้นหาเธรดและเอเจนต์",
   "conversation.direct.sendFailed": "ส่งข้อความไม่สำเร็จ",
   "conversation.direct.markReadFailed": "ทำเครื่องหมายข้อความว่าอ่านแล้วไม่สำเร็จ",
   "conversation.direct.label": "บทสนทนาส่วนตัวกับ {name}",

@@ -865,6 +865,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "إعادة فتح السلسلة المغلقة",
   "settings.shortcuts.command.previousThread": "السلسلة السابقة",
   "settings.shortcuts.command.nextThread": "السلسلة التالية",
+  "settings.shortcuts.command.switchThread": "التبديل بين السلاسل",
   "settings.shortcuts.command.newAgent": "وكيل جديد",
   "settings.shortcuts.command.globalSearch": "البحث في كل شيء",
   "settings.shortcuts.command.searchChat": "البحث في الدردشة",

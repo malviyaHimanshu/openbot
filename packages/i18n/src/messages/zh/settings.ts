@@ -787,6 +787,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "重新打开已关闭的话题",
   "settings.shortcuts.command.previousThread": "上一个话题",
   "settings.shortcuts.command.nextThread": "下一个话题",
+  "settings.shortcuts.command.switchThread": "切换话题",
   "settings.shortcuts.command.newAgent": "新助手",
   "settings.shortcuts.command.globalSearch": "搜索全部",
   "settings.shortcuts.command.searchChat": "在聊天中搜索",

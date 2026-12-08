@@ -857,6 +857,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Rouvrir le fil fermé",
   "settings.shortcuts.command.previousThread": "Fil précédent",
   "settings.shortcuts.command.nextThread": "Fil suivant",
+  "settings.shortcuts.command.switchThread": "Changer de fil",
   "settings.shortcuts.command.newAgent": "Nouvel agent",
   "settings.shortcuts.command.globalSearch": "Tout rechercher",
   "settings.shortcuts.command.searchChat": "Rechercher dans le chat",

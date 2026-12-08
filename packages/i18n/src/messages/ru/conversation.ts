@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Перейти к",
   "conversation.globalSearch.hint.close": "Закрыть",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Переключить ветку",
+  "conversation.threadSwitcher.placeholder": "Поиск веток и агентов",
   "conversation.direct.sendFailed": "Сообщение не отправлено.",
   "conversation.direct.markReadFailed": "Не удалось отметить сообщения прочитанными.",
   "conversation.direct.label": "Личный диалог с {name}",

@@ -788,6 +788,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "重新開啟已關閉的討論串",
   "settings.shortcuts.command.previousThread": "上一個討論串",
   "settings.shortcuts.command.nextThread": "下一個討論串",
+  "settings.shortcuts.command.switchThread": "切換討論串",
   "settings.shortcuts.command.newAgent": "新助手",
   "settings.shortcuts.command.globalSearch": "搜尋全部",
   "settings.shortcuts.command.searchChat": "在聊天中搜尋",

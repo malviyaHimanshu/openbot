@@ -841,6 +841,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Kapatılan mesaj dizisini yeniden aç",
   "settings.shortcuts.command.previousThread": "Önceki mesaj dizisi",
   "settings.shortcuts.command.nextThread": "Sonraki mesaj dizisi",
+  "settings.shortcuts.command.switchThread": "Mesaj dizisi değiştir",
   "settings.shortcuts.command.newAgent": "Yeni ajan",
   "settings.shortcuts.command.globalSearch": "Her yerde ara",
   "settings.shortcuts.command.searchChat": "Sohbette ara",

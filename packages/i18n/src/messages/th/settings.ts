@@ -815,6 +815,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "เปิดเธรดที่ปิดไปอีกครั้ง",
   "settings.shortcuts.command.previousThread": "เธรดก่อนหน้า",
   "settings.shortcuts.command.nextThread": "เธรดถัดไป",
+  "settings.shortcuts.command.switchThread": "สลับเธรด",
   "settings.shortcuts.command.newAgent": "เอเจนต์ใหม่",
   "settings.shortcuts.command.globalSearch": "ค้นหาทั้งหมด",
   "settings.shortcuts.command.searchChat": "ค้นหาในแชท",

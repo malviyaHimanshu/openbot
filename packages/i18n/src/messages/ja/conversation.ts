@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "ジャンプ",
   "conversation.globalSearch.hint.close": "閉じる",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "スレッドを切り替え",
+  "conversation.threadSwitcher.placeholder": "スレッドとエージェントを検索",
   "conversation.direct.sendFailed": "メッセージを送信できませんでした。",
   "conversation.direct.markReadFailed": "メッセージを既読にできませんでした。",
   "conversation.direct.label": "{name} とのダイレクト会話",

@@ -855,6 +855,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Reabrir hilo cerrado",
   "settings.shortcuts.command.previousThread": "Hilo anterior",
   "settings.shortcuts.command.nextThread": "Hilo siguiente",
+  "settings.shortcuts.command.switchThread": "Cambiar de hilo",
   "settings.shortcuts.command.newAgent": "Nuevo agente",
   "settings.shortcuts.command.globalSearch": "Buscar en todo",
   "settings.shortcuts.command.searchChat": "Buscar en el chat",

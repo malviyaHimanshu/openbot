@@ -849,6 +849,7 @@ export const messages = defineMessages("settings", {
   "settings.shortcuts.command.reopenThread": "Reopen closed thread",
   "settings.shortcuts.command.previousThread": "Previous thread",
   "settings.shortcuts.command.nextThread": "Next thread",
+  "settings.shortcuts.command.switchThread": "Switch thread",
   "settings.shortcuts.command.newAgent": "New agent",
   "settings.shortcuts.command.globalSearch": "Search everything",
   "settings.shortcuts.command.searchChat": "Search in chat",

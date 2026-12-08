@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "바로 가기",
   "conversation.globalSearch.hint.close": "닫기",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "스레드 전환",
+  "conversation.threadSwitcher.placeholder": "스레드와 에이전트 검색",
   "conversation.direct.sendFailed": "메시지를 보내지 못했어요.",
   "conversation.direct.markReadFailed": "메시지를 읽음으로 표시할 수 없어요.",
   "conversation.direct.label": "{name}과(와)의 1:1 대화",

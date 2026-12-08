@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "מעבר",
   "conversation.globalSearch.hint.close": "סגירה",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "מעבר בין שרשורים",
+  "conversation.threadSwitcher.placeholder": "חיפוש שרשורים וסוכנים",
   "conversation.direct.sendFailed": "ההודעה לא נשלחה.",
   "conversation.direct.markReadFailed": "לא ניתן לסמן את ההודעות כנקראו.",
   "conversation.direct.label": "שיחה ישירה עם {name}",

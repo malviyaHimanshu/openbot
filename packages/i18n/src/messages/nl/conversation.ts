@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Springen",
   "conversation.globalSearch.hint.close": "Sluiten",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Wissel van thread",
+  "conversation.threadSwitcher.placeholder": "Zoek threads en agents",
   "conversation.direct.sendFailed": "Het bericht is niet verstuurd.",
   "conversation.direct.markReadFailed": "Kan berichten niet als gelezen markeren.",
   "conversation.direct.label": "Privégesprek met {name}",

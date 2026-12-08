@@ -825,6 +825,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "פתיחה מחדש של שרשור שנסגר",
   "settings.shortcuts.command.previousThread": "השרשור הקודם",
   "settings.shortcuts.command.nextThread": "השרשור הבא",
+  "settings.shortcuts.command.switchThread": "מעבר בין שרשורים",
   "settings.shortcuts.command.newAgent": "סוכן חדש",
   "settings.shortcuts.command.globalSearch": "חיפוש בכול",
   "settings.shortcuts.command.searchChat": "חיפוש בצ'אט",

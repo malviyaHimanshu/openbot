@@ -871,6 +871,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Otwórz ponownie zamknięty wątek",
   "settings.shortcuts.command.previousThread": "Poprzedni wątek",
   "settings.shortcuts.command.nextThread": "Następny wątek",
+  "settings.shortcuts.command.switchThread": "Przełącz wątek",
   "settings.shortcuts.command.newAgent": "Nowy agent",
   "settings.shortcuts.command.globalSearch": "Szukaj wszędzie",
   "settings.shortcuts.command.searchChat": "Szukaj w czacie",

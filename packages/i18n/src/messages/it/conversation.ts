@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Vai",
   "conversation.globalSearch.hint.close": "Chiudi",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Cambia thread",
+  "conversation.threadSwitcher.placeholder": "Cerca thread e agenti",
   "conversation.direct.sendFailed": "Il messaggio non è stato inviato.",
   "conversation.direct.markReadFailed": "Impossibile segnare i messaggi come letti.",
   "conversation.direct.label": "Conversazione diretta con {name}",

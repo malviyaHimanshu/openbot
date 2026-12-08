@@ -26,6 +26,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "跳轉",
   "conversation.globalSearch.hint.close": "關閉",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "切換討論串",
+  "conversation.threadSwitcher.placeholder": "搜尋討論串和代理",
   "conversation.direct.sendFailed": "訊息未傳送。",
   "conversation.direct.markReadFailed": "無法標為已讀。",
   "conversation.direct.label": "與 {name} 的私訊",

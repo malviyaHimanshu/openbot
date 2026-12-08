@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "跳转",
   "conversation.globalSearch.hint.close": "关闭",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "切换话题",
+  "conversation.threadSwitcher.placeholder": "搜索话题和智能体",
   "conversation.direct.sendFailed": "消息未发送。",
   "conversation.direct.markReadFailed": "无法标为已读。",
   "conversation.direct.label": "与 {name} 的私聊",

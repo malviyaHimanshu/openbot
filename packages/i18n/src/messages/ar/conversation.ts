@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "انتقال",
   "conversation.globalSearch.hint.close": "إغلاق",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "التبديل بين السلاسل",
+  "conversation.threadSwitcher.placeholder": "ابحث في السلاسل والوكلاء",
   "conversation.direct.sendFailed": "لم تُرسَل الرسالة.",
   "conversation.direct.markReadFailed": "تعذّر وضع علامة «مقروءة» على الرسائل.",
   "conversation.direct.label": "محادثة مباشرة مع {name}",

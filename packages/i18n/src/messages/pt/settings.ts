@@ -844,6 +844,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "Reabrir tópico fechado",
   "settings.shortcuts.command.previousThread": "Tópico anterior",
   "settings.shortcuts.command.nextThread": "Próximo tópico",
+  "settings.shortcuts.command.switchThread": "Trocar de tópico",
   "settings.shortcuts.command.newAgent": "Novo agente",
   "settings.shortcuts.command.globalSearch": "Pesquisar tudo",
   "settings.shortcuts.command.searchChat": "Pesquisar no chat",

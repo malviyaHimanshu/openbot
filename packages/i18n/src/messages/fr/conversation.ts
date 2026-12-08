@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Accéder",
   "conversation.globalSearch.hint.close": "Fermer",
   "conversation.globalSearch.hint.escapeKey": "Échap",
+  "conversation.threadSwitcher.title": "Changer de fil",
+  "conversation.threadSwitcher.placeholder": "Rechercher des fils et des agents",
   "conversation.direct.sendFailed": "Le message n’a pas été envoyé.",
   "conversation.direct.markReadFailed": "Impossible de marquer les messages comme lus.",
   "conversation.direct.label": "Conversation privée avec {name}",

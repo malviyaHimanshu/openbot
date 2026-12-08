@@ -60,6 +60,7 @@
     "./components/provider-row": "./src/components/provider-row.ts",
     "./components/StandingApprovalConfirmation": "./src/components/StandingApprovalConfirmation.tsx",
     "./components/SearchPicker": "./src/components/SearchPicker.tsx",
+    "./components/ThreadSwitcher": "./src/components/ThreadSwitcher.tsx",
     "./components/SwapLabel": "./src/components/SwapLabel.tsx",
     "./components/TypingDots": "./src/components/TypingDots.tsx",
     "./components/createBoundedDragPreview": "./src/components/createBoundedDragPreview.ts",

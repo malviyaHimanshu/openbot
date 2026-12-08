@@ -838,6 +838,7 @@ export const messages = {
   "settings.shortcuts.command.reopenThread": "閉じたスレッドを再度開く",
   "settings.shortcuts.command.previousThread": "前のスレッド",
   "settings.shortcuts.command.nextThread": "次のスレッド",
+  "settings.shortcuts.command.switchThread": "スレッドを切り替え",
   "settings.shortcuts.command.newAgent": "新しいエージェント",
   "settings.shortcuts.command.globalSearch": "すべてを検索",
   "settings.shortcuts.command.searchChat": "チャット内を検索",

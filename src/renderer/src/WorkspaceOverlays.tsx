@@ -31,6 +31,7 @@ import { desktopAnalytics } from "./analytics";
 import { appPort } from "./app-port";
 import { useAuth } from "./features/account/account-context";
 import { ExtensionSignInPrompt } from "./features/account/ExtensionSignInPrompt";
+import { ThreadSwitcherHost } from "./features/agent-threads/ThreadSwitcherHost";
 import { useAgents } from "./features/agents/agents-context";
 import { desktopBrowserProfileCalls } from "./features/browser/browser-profiles-port";
 import { createBrowserProfilesStore } from "./features/browser/stores/browser-profiles-store";
@@ -134,6 +135,7 @@ export function WorkspaceOverlays(props: AccountProps) {
       <ServerSettings />
       <AppSettings account={props.account} />
       <GlobalMessageSearch />
+      <ThreadSwitcherHost />
       <RemoteDesktop />
       <ChannelCreateOverlay />
       <OwnerTransfers />

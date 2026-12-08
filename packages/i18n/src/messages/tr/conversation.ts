@@ -25,6 +25,8 @@ export const messages = {
   "conversation.globalSearch.hint.jump": "Atla",
   "conversation.globalSearch.hint.close": "Kapat",
   "conversation.globalSearch.hint.escapeKey": "Esc",
+  "conversation.threadSwitcher.title": "Mesaj dizisi değiştir",
+  "conversation.threadSwitcher.placeholder": "Mesaj dizilerinde ve ajanlarda ara",
   "conversation.direct.sendFailed": "Mesaj gönderilemedi.",
   "conversation.direct.markReadFailed": "Mesajlar okundu olarak işaretlenemedi.",
   "conversation.direct.label": "{name} ile doğrudan konuşma",
