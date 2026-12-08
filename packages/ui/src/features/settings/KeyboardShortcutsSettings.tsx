@@ -19,6 +19,7 @@ import {
   type FixedShortcut,
   fixedShortcutChords,
   fixedShortcuts,
+  isNumberShortcut,
   resolveShortcut,
   SHORTCUT_COMMANDS,
   SHORTCUT_TITLES,
@@ -209,7 +210,7 @@ function ShortcutRow(props: ShortcutRowProps): JSX.Element {
 
 function FixedShortcutCaps(props: { fixed: FixedShortcut; environment: ShortcutEnvironment }): JSX.Element {
   const chords = () => fixedShortcutChords(props.fixed, props.environment);
-  const separator = () => (props.fixed === "switchServer" ? "–" : " ");
+  const separator = () => (isNumberShortcut(props.fixed) ? "–" : " ");
   return (
     <span class="keyboard-shortcut-fixed">
       <For each={chords()}>

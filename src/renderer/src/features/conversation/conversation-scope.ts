@@ -26,6 +26,7 @@ import { awaitingReplyEnded } from "@openbot/ui/features/conversation/AwaitingRe
 import type { QuoteRequest } from "@openbot/ui/features/conversation/ComposerEditor";
 import type { AgentThreadVoice } from "@openbot/ui/features/conversation/threads/AgentThreadView";
 import { MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
+import { numberedItem, numberShortcutIndex } from "@openbot/ui/features/settings/keyboard-shortcuts";
 import { currentText } from "@openbot/ui/text";
 import { prefersReducedMotion, usesTouchLayout } from "@openbot/ui/utils";
 import { appendVoiceTranscript } from "@openbot/ui/voice-recording";
@@ -43,7 +44,7 @@ import {
   useContext,
 } from "solid-js";
 import { actionToast } from "../../action-toast";
-import { matchesShortcut } from "../../keyboard-shortcut-preference";
+import { matchesShortcut, shortcutEnvironment } from "../../keyboard-shortcut-preference";
 import { holdNativeBrowserPage, reserveNativeBrowserPageInset } from "../../native-browser-page";
 import { createScopeGuard } from "../../scope-lifetime";
 import { serverSupportsCapability } from "../servers/server-capabilities";
@@ -1204,6 +1205,28 @@ export function createConversationViewScope(props: ConversationProps) {
     requestThreadFocus();
     return true;
   };
+  const openNumberedThread = (index: number): boolean => {
+    const header = props.threads?.header;
+    if (!header) return false;
+    const next = numberedItem([MAIN_THREAD_ID, ...header.tabs.map((tab) => tab.id)], index);
+    if (next === undefined) return false;
+    if (next !== header.activeId) {
+      header.onOpen(next);
+      flush();
+    }
+    requestThreadFocus();
+    return true;
+  };
+  const remoteBrowserTabShown = () =>
+    props.server?.kind === "remote" && screenOpen() && !props.browserVisibilitySuspended && !!activeBrowserTab();
+  const closeActiveThread = (): boolean => {
+    const header = props.threads?.header;
+    if (!header || header.activeId === MAIN_THREAD_ID || remoteBrowserTabShown()) return false;
+    header.onClose(header.activeId);
+    flush();
+    requestThreadFocus();
+    return true;
+  };
   const focusComposer = (): boolean => {
     if (sideThreadOpen()) requestThreadFocus();
     else setComposerFocusRequest((value) => value + 1);
@@ -1216,9 +1239,13 @@ export function createConversationViewScope(props: ConversationProps) {
         startNewThread();
         return true;
       };
+    if (matchesShortcut(event, "closeThread")) return closeActiveThread;
+    if (matchesShortcut(event, "reopenThread")) return () => props.threads?.header.onReopenClosed?.() ?? false;
     if (matchesShortcut(event, "previousThread")) return () => openNeighborThread(-1);
     if (matchesShortcut(event, "nextThread")) return () => openNeighborThread(1);
     if (matchesShortcut(event, "focusComposer")) return focusComposer;
+    const threadNumber = numberShortcutIndex(event, "goToThread", shortcutEnvironment());
+    if (threadNumber !== null) return () => openNumberedThread(threadNumber);
     return undefined;
   };
   const handleThreadShortcut = (event: KeyboardEvent) => {

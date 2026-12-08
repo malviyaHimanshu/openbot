@@ -4,6 +4,7 @@ import { CONVERSATION_UNREAD_FROM_CAPABILITY } from "@openbot/contracts/team-pro
 import { AGENT_HIDDEN_CAPABILITY } from "@openbot/contracts/team-protocol/current";
 import { SIDEBAR_FOLDER_PINS_CAPABILITY } from "@openbot/contracts/team-protocol/sidebar-pins-v1";
 import { MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
+import { numberedItem, numberShortcutIndex } from "@openbot/ui/features/settings/keyboard-shortcuts";
 import { Sidebar } from "@openbot/ui/features/sidebar/Sidebar";
 import { SidebarChromeExtensionCard } from "@openbot/ui/features/sidebar/SidebarChromeExtensionCard";
 import { SidebarCommunityCard } from "@openbot/ui/features/sidebar/SidebarCommunityCard";
@@ -16,6 +17,7 @@ import { useText } from "@openbot/ui/text";
 import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 import { appPort } from "../../app-port";
 import { type ChatHistoryEntry, chatHistoryKeys } from "../../chat-history";
+import { shortcutEnvironment } from "../../keyboard-shortcut-preference";
 import { useLayout } from "../../layout";
 import { DirectConversation } from "../../lazy-views";
 import { useNavigation } from "../../navigation";
@@ -47,6 +49,7 @@ import { useSettings } from "../settings/settings-context";
 import { usePresence } from "../team/team-context";
 import { SidebarUpdateIsland } from "../updates/SidebarUpdateIsland";
 import { useWindowPage } from "../window/window-page-context";
+import { insideOverlay } from "../window/workspace-shortcuts";
 import { createCommunityCardVisibility } from "./community-card";
 import { DevWorktreeLabel } from "./DevWorktreeLabel";
 import { createSidebarAlertCards, SidebarAlertCards } from "./SidebarAlertCards";
@@ -230,6 +233,42 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const channelWaits = createMemo(() => sidebarChannelWaits({ channels: visibleChannels(), ...waits() }));
   const activeAgentId = () => (activeDirectMember() || channels.state.selectedId ? "" : (activeAgent()?.id ?? ""));
   const agentChatShown = (agentId: string) => agentId === activeAgentId() && !windowPage.conversationCovered();
+  const openAgent = (agentId: string) =>
+    selectAgent(
+      agentId,
+      agentChatShown(agentId)
+        ? MAIN_THREAD_ID
+        : sideThreadToOpen(
+            agentTasks,
+            agentList().find((agent) => agent.id === agentId),
+            waits(),
+            sidebarAgentStates()[agentId],
+          )?.id,
+    );
+  // Sidebar order (pins, sections, drag order) lives in the rendered rows.
+  const sidebarAgentIds = (): string[] => {
+    const known = new Set(agentList().map((agent) => agent.id));
+    const ids = [...document.querySelectorAll<HTMLElement>("[data-agent-id]")].flatMap((row) => {
+      const id = row.dataset.agentId;
+      return id && known.has(id) ? [id] : [];
+    });
+    const unique = [...new Set(ids)];
+    return unique.length > 0 ? unique : [...known];
+  };
+  onSettled(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (platform.secondaryWindow || event.defaultPrevented || event.repeat || insideOverlay(event.target)) return;
+      const index = numberShortcutIndex(event, "goToAgent", shortcutEnvironment());
+      if (index === null) return;
+      const agentId = numberedItem(sidebarAgentIds(), index);
+      if (!agentId) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openAgent(agentId);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
   const sideThreads = createMemo(() =>
     platform.secondaryWindow
       ? undefined
@@ -334,19 +373,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         onFolderUnpin={folderPinsSupported() ? unpinSidebarItemFromFolder : undefined}
         onReorderPinned={reorderPinnedSidebarItems}
         onReorderPeople={reorderSidebarPeople}
-        onSelectAgent={(agentId) =>
-          selectAgent(
-            agentId,
-            agentChatShown(agentId)
-              ? MAIN_THREAD_ID
-              : sideThreadToOpen(
-                  agentTasks,
-                  agentList().find((agent) => agent.id === agentId),
-                  waits(),
-                  sidebarAgentStates()[agentId],
-                )?.id,
-          )
-        }
+        onSelectAgent={openAgent}
         onSelectPerson={(memberId) => void selectDirectMember(memberId)}
         onPreloadDirectConversation={props.peopleEnabled ? () => void DirectConversation.preload() : undefined}
         onCreateAgent={() => {

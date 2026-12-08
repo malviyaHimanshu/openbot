@@ -10,6 +10,8 @@ import {
 
 export const SHORTCUT_COMMANDS = [
   "newThread",
+  "closeThread",
+  "reopenThread",
   "previousThread",
   "nextThread",
   "newAgent",
@@ -57,7 +59,9 @@ function both(code: string, modifiers: ShortcutModifiers): { mac: ShortcutChord;
 }
 
 const DEFAULTS: Record<ShortcutCommand, ShortcutDefaults> = {
-  newThread: both("KeyO", { primary: true, shift: true }),
+  newThread: both("KeyT", { primary: true }),
+  closeThread: both("KeyW", { primary: true }),
+  reopenThread: both("KeyT", { primary: true, shift: true }),
   previousThread: both("ArrowUp", { alt: true, shift: true }),
   nextThread: both("ArrowDown", { alt: true, shift: true }),
   newAgent: both("KeyE", { primary: true, shift: true }),
@@ -70,8 +74,17 @@ const DEFAULTS: Record<ShortcutCommand, ShortcutDefaults> = {
   showShortcuts: both("Slash", { primary: true }),
 };
 
+// A web page cannot take ⌘T or ⌘W from the browser.
+const BROWSER_DEFAULTS: Partial<Record<ShortcutCommand, ShortcutDefaults>> = {
+  newThread: both("KeyO", { primary: true, shift: true }),
+  closeThread: both("KeyW", { primary: true, alt: true }),
+  reopenThread: both("KeyT", { primary: true, alt: true, shift: true }),
+};
+
 export const SHORTCUT_TITLES: Record<ShortcutCommand, AppTextKey> = {
   newThread: "settings.shortcuts.command.newThread",
+  closeThread: "settings.shortcuts.command.closeThread",
+  reopenThread: "settings.shortcuts.command.reopenThread",
   previousThread: "settings.shortcuts.command.previousThread",
   nextThread: "settings.shortcuts.command.nextThread",
   newAgent: "settings.shortcuts.command.newAgent",
@@ -84,17 +97,33 @@ export const SHORTCUT_TITLES: Record<ShortcutCommand, AppTextKey> = {
   showShortcuts: "settings.shortcuts.command.showShortcuts",
 };
 
-export type FixedShortcut = "openSettings" | "stopAllAgents" | "switchServer" | "zoom";
+export type NumberShortcut = "goToThread" | "goToAgent" | "switchServer";
+
+export type FixedShortcut = "openSettings" | "stopAllAgents" | NumberShortcut | "zoom";
 
 export const FIXED_SHORTCUT_TITLES: Record<FixedShortcut, AppTextKey> = {
   openSettings: "settings.shortcuts.command.openSettings",
   stopAllAgents: "settings.shortcuts.command.stopAllAgents",
+  goToThread: "settings.shortcuts.command.goToThread",
+  goToAgent: "settings.shortcuts.command.goToAgent",
   switchServer: "settings.shortcuts.command.switchServer",
   zoom: "settings.shortcuts.command.zoom",
 };
 
+export function isNumberShortcut(fixed: FixedShortcut): fixed is NumberShortcut {
+  return fixed === "goToThread" || fixed === "goToAgent" || fixed === "switchServer";
+}
+
 export function fixedShortcuts(environment: ShortcutEnvironment): readonly FixedShortcut[] {
-  return environment.browser ? ["openSettings"] : ["openSettings", "stopAllAgents", "switchServer", "zoom"];
+  return environment.browser
+    ? ["openSettings"]
+    : ["openSettings", "stopAllAgents", "goToThread", "goToAgent", "switchServer", "zoom"];
+}
+
+function numberModifiers(kind: NumberShortcut, mac: boolean): ShortcutModifiers {
+  if (kind === "goToThread") return { primary: true };
+  if (kind === "goToAgent") return mac ? { ctrl: true } : { alt: true };
+  return { ctrl: true, alt: true };
 }
 
 export function fixedShortcutChords(fixed: FixedShortcut, environment: ShortcutEnvironment): readonly ShortcutChord[] {
@@ -102,12 +131,36 @@ export function fixedShortcutChords(fixed: FixedShortcut, environment: ShortcutE
   const primary = (code: string) => chord(code, { primary: true }, mac);
   if (fixed === "openSettings") return [primary("Comma")];
   if (fixed === "stopAllAgents") return [primary("Period")];
-  if (fixed === "switchServer") return [primary("Digit1"), primary("Digit9")];
+  if (isNumberShortcut(fixed)) {
+    const modifiers = numberModifiers(fixed, mac);
+    return [chord("Digit1", modifiers, mac), chord("Digit9", modifiers, mac)];
+  }
   return [primary("Equal"), primary("Minus"), primary("Digit0")];
 }
 
+/** The number 1 to 9 that the event selects for `kind`, or null. */
+export function numberShortcutIndex(
+  event: ShortcutKeyEvent,
+  kind: NumberShortcut,
+  environment: ShortcutEnvironment,
+): number | null {
+  if (environment.browser || event.isComposing === true) return null;
+  const match = /^Digit([1-9])$/.exec(event.code);
+  if (!match) return null;
+  const mac = environment.platform === "darwin";
+  const expected = chord(event.code, numberModifiers(kind, mac), mac);
+  if (event.ctrlKey !== expected.ctrl || event.altKey !== expected.alt) return null;
+  if (event.shiftKey || event.metaKey !== expected.meta) return null;
+  return Number(match[1]);
+}
+
+/** Item `index` (1 to 9) of `items`; 9 is the last item, as in browser and terminal tabs. */
+export function numberedItem<T>(items: readonly T[], index: number): T | undefined {
+  return index === 9 ? items.at(-1) : items[index - 1];
+}
+
 export function defaultShortcut(command: ShortcutCommand, environment: ShortcutEnvironment): ShortcutChord {
-  const defaults = DEFAULTS[command];
+  const defaults = (environment.browser ? BROWSER_DEFAULTS[command] : undefined) ?? DEFAULTS[command];
   return environment.platform === "darwin" ? defaults.mac : defaults.other;
 }
 
@@ -143,9 +196,7 @@ const PRIMARY_RESERVED_CODES = new Set([
   "KeyM",
   "KeyQ",
   "KeyR",
-  "KeyT",
   "KeyV",
-  "KeyW",
   "KeyX",
   "KeyZ",
   "Comma",
@@ -164,14 +215,22 @@ const PRIMARY_RESERVED_CODES = new Set([
   "Digit9",
 ]);
 
-const BROWSER_PRIMARY_RESERVED_CODES = new Set(["KeyN", "KeyT"]);
+const BROWSER_PRIMARY_RESERVED_CODES = new Set(["KeyN", "KeyT", "KeyW"]);
 
 function isBrowserReserved(key: ShortcutChord, primaryOnly: boolean): boolean {
   if (key.code === "Tab") return key.ctrl && !key.alt && !key.meta;
   return primaryOnly && BROWSER_PRIMARY_RESERVED_CODES.has(key.code);
 }
 
+function isNumberShortcutChord(key: ShortcutChord, environment: ShortcutEnvironment): boolean {
+  if (!/^Digit[1-9]$/.test(key.code)) return false;
+  const event = { code: key.code, ctrlKey: key.ctrl, altKey: key.alt, shiftKey: key.shift, metaKey: key.meta };
+  const kinds: readonly NumberShortcut[] = ["goToThread", "goToAgent", "switchServer"];
+  return kinds.some((kind) => numberShortcutIndex(event, kind, environment) !== null);
+}
+
 export function isReservedShortcut(key: ShortcutChord, environment: ShortcutEnvironment): boolean {
+  if (isNumberShortcutChord(key, environment)) return true;
   const mac = environment.platform === "darwin";
   const primaryOnly = (mac ? key.meta && !key.ctrl : key.ctrl && !key.meta) && !key.alt;
   if (environment.browser && isBrowserReserved(key, primaryOnly)) return true;

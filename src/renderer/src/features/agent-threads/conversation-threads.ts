@@ -125,6 +125,7 @@ export function conversationThreads(input: ConversationThreadsInput): Conversati
       onClose: (id) => tabs.close(agentId, id),
       onCloseOthers: (id) => tabs.closeOthers(agentId, id),
       onCloseToTheRight: (id) => tabs.closeToTheRight(agentId, id),
+      onReopenClosed: () => tabs.reopenClosed(agentId),
       onMove: (id, index) => tabs.move(agentId, id, index),
       onArchive: (id) => void tabs.archive(agentId, id),
       onRestore: (id) => void tabs.restore(agentId, id),

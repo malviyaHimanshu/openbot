@@ -39,6 +39,8 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
   const seen = new Set<string>();
   const [messageFocus, setMessageFocus] = createSignal<ThreadMessageFocus | null>(null);
   const sessionStart = new Date().toISOString();
+  const closedStacks = new Map<string, string[]>();
+  const CLOSED_STACK_LIMIT = 20;
 
   const storedTabs = (agentId: string): AgentThreadTabs => tabsByServer()[serverId()]?.[agentId] ?? NO_TABS;
   const task = (agentId: string, id: string): AgentTask | undefined =>
@@ -136,8 +138,34 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
     writeTabs(agentId, { open: keptIds(agentId), active: DRAFT_THREAD_ID });
   }
 
+  const closedKey = (agentId: string) => `${serverId()}\u0000${agentId}`;
+
+  function rememberClosed(agentId: string, ids: readonly string[]): void {
+    const threads = ids.filter((id) => id !== MAIN_THREAD_ID && id !== DRAFT_THREAD_ID && shown(agentId, id));
+    if (threads.length === 0) return;
+    const key = closedKey(agentId);
+    const stack = (closedStacks.get(key) ?? []).filter((id) => !threads.includes(id));
+    closedStacks.set(key, [...stack, ...threads].slice(-CLOSED_STACK_LIMIT));
+  }
+
+  function reopenClosed(agentId: string): boolean {
+    const key = closedKey(agentId);
+    const stack = closedStacks.get(key) ?? [];
+    const openNow = openIds(agentId);
+    while (stack.length > 0) {
+      const id = stack.pop();
+      if (id === undefined || !shown(agentId, id) || openNow.includes(id)) continue;
+      closedStacks.set(key, stack);
+      open(agentId, id);
+      return true;
+    }
+    closedStacks.delete(key);
+    return false;
+  }
+
   function close(agentId: string, id: string): void {
     if (id === MAIN_THREAD_ID) return;
+    rememberClosed(agentId, [id]);
     const order = tabOrder(agentId);
     const index = order.indexOf(id);
     const next = order.filter((entry) => entry !== id);
@@ -146,6 +174,10 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
   }
 
   function closeOthers(agentId: string, id: string): void {
+    rememberClosed(
+      agentId,
+      openIds(agentId).filter((other) => other !== id),
+    );
     setOrder(agentId, id === MAIN_THREAD_ID ? [MAIN_THREAD_ID] : [MAIN_THREAD_ID, id], id, keptIds(agentId));
   }
 
@@ -154,6 +186,7 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
     const next = order.slice(0, order.indexOf(id) + 1);
     const current = activeId(agentId);
     const stored = keptIds(agentId);
+    rememberClosed(agentId, order.slice(order.indexOf(id) + 1));
     setOrder(agentId, next, next.includes(current) ? current : id, stored.slice(stored.indexOf(id) + 1));
   }
 
@@ -471,6 +504,7 @@ export function createAgentThreadTabs(options: AgentThreadTabsOptions) {
     close,
     closeOthers,
     closeToTheRight,
+    reopenClosed,
     move,
     toSide,
     toChat,

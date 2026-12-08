@@ -41,6 +41,7 @@ export interface ThreadHeaderProps {
   onClose: (id: string) => void;
   onCloseOthers: (id: string) => void;
   onCloseToTheRight: (id: string) => void;
+  onReopenClosed?: (() => boolean) | undefined;
   onMove: (id: string, index: number) => void;
   onArchive?: ((id: string) => void) | undefined;
   onRestore: (id: string) => void;
