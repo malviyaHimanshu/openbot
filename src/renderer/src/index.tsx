@@ -11,6 +11,7 @@ import { WindowBackdropBubbles } from "./features/window/backdrop-bubbles";
 import { readChatWindowTarget, readDashboardWindowTarget, readEmailWindowTarget } from "./features/window/chat-window";
 import { syncWindowButtonsScale } from "./interface-size";
 import { syncLogoColor } from "./logo-color";
+import "./popup-list-keys";
 import { startRendererTiming } from "./renderer-timing";
 import "./styles.css";
 
