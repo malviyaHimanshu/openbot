@@ -17,7 +17,8 @@ fi
 rm -f "$build/Contents/Resources/app-update.yml"
 codesign --force --deep --sign - "$build" >/dev/null 2>&1
 
-running() { ps -axo comm= | grep -qx "$target/Contents/MacOS/OpenBot"; }
+# grep -q closes the pipe early, and pipefail then reports a failure, so count the matches instead.
+running() { [[ "$(ps -axo comm= | grep -cx "$target/Contents/MacOS/OpenBot")" -gt 0 ]]; }
 
 if running; then
   echo "Waiting for OpenBot to quit (press Cmd+Q in OpenBot)..."
