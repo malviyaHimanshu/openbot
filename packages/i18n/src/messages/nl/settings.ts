@@ -902,6 +902,7 @@ export const messages = {
   "settings.shortcuts.command.back": "Terug",
   "settings.shortcuts.command.forward": "Vooruit",
   "settings.shortcuts.command.toggleSidebar": "Zijbalk tonen of verbergen",
+  "settings.shortcuts.command.toggleRightPanel": "Zijpaneel tonen of verbergen",
   "settings.shortcuts.command.showShortcuts": "Sneltoetsen tonen",
   "settings.shortcuts.command.openSettings": "Instellingen openen",
   "settings.shortcuts.command.stopAllAgents": "Alle agents stoppen",

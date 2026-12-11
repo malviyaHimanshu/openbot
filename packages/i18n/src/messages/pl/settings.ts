@@ -941,6 +941,7 @@ export const messages = {
   "settings.shortcuts.command.back": "Wstecz",
   "settings.shortcuts.command.forward": "Dalej",
   "settings.shortcuts.command.toggleSidebar": "Pokaż lub ukryj pasek boczny",
+  "settings.shortcuts.command.toggleRightPanel": "Pokaż lub ukryj panel boczny",
   "settings.shortcuts.command.showShortcuts": "Pokaż skróty klawiszowe",
   "settings.shortcuts.command.openSettings": "Otwórz ustawienia",
   "settings.shortcuts.command.stopAllAgents": "Zatrzymaj wszystkich agentów",

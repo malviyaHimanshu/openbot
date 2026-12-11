@@ -938,6 +938,7 @@ export const messages = {
   "settings.shortcuts.command.back": "Назад",
   "settings.shortcuts.command.forward": "Вперёд",
   "settings.shortcuts.command.toggleSidebar": "Показать или скрыть боковую панель",
+  "settings.shortcuts.command.toggleRightPanel": "Показать или скрыть правую панель",
   "settings.shortcuts.command.showShortcuts": "Показать сочетания клавиш",
   "settings.shortcuts.command.openSettings": "Открыть настройки",
   "settings.shortcuts.command.stopAllAgents": "Остановить всех агентов",

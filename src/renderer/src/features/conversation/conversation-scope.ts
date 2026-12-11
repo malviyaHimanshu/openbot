@@ -703,6 +703,13 @@ export function createConversationViewScope(props: ConversationProps) {
     if (sidePanelOpen()) closeSidePanel();
     else showSidePanel();
   }
+  function toggleRightPanel(): boolean {
+    if (props.channel?.readOnly()) return false;
+    if (activeRightPanel() !== "none") closeSidePanel();
+    else if (sidePanel().panes.length + sidePanel().files.length + sideThreadIds().length > 0) showSidePanel();
+    else setActiveRightPanel("settings");
+    return true;
+  }
   function closeSidePanel() {
     if (
       typeof document.startViewTransition !== "function" ||
@@ -1274,6 +1281,7 @@ export function createConversationViewScope(props: ConversationProps) {
     if (matchesShortcut(event, "previousThread")) return () => openNeighborThread(-1);
     if (matchesShortcut(event, "nextThread")) return () => openNeighborThread(1);
     if (matchesShortcut(event, "focusComposer")) return focusComposer;
+    if (matchesShortcut(event, "toggleRightPanel")) return toggleRightPanel;
     const threadNumber = numberShortcutIndex(event, "goToThread", shortcutEnvironment());
     if (threadNumber !== null) return () => openNumberedThread(threadNumber);
     return undefined;

@@ -884,6 +884,7 @@ export const messages = {
   "settings.shortcuts.command.back": "אחורה",
   "settings.shortcuts.command.forward": "קדימה",
   "settings.shortcuts.command.toggleSidebar": "הצגה או הסתרה של סרגל הצד",
+  "settings.shortcuts.command.toggleRightPanel": "הצגה או הסתרה של החלונית הצדדית",
   "settings.shortcuts.command.showShortcuts": "הצגת קיצורי מקלדת",
   "settings.shortcuts.command.openSettings": "פתיחת ההגדרות",
   "settings.shortcuts.command.stopAllAgents": "עצירת כל הסוכנים",

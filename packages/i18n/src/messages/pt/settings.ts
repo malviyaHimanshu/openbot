@@ -906,6 +906,7 @@ export const messages = {
   "settings.shortcuts.command.back": "Voltar",
   "settings.shortcuts.command.forward": "Avançar",
   "settings.shortcuts.command.toggleSidebar": "Mostrar ou ocultar a barra lateral",
+  "settings.shortcuts.command.toggleRightPanel": "Mostrar ou ocultar o painel lateral",
   "settings.shortcuts.command.showShortcuts": "Mostrar atalhos de teclado",
   "settings.shortcuts.command.openSettings": "Abrir configurações",
   "settings.shortcuts.command.stopAllAgents": "Parar todos os agentes",

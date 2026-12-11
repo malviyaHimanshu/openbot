@@ -917,6 +917,7 @@ export const messages = {
   "settings.shortcuts.command.back": "Atrás",
   "settings.shortcuts.command.forward": "Adelante",
   "settings.shortcuts.command.toggleSidebar": "Mostrar u ocultar la barra lateral",
+  "settings.shortcuts.command.toggleRightPanel": "Mostrar u ocultar el panel lateral",
   "settings.shortcuts.command.showShortcuts": "Mostrar atajos de teclado",
   "settings.shortcuts.command.openSettings": "Abrir ajustes",
   "settings.shortcuts.command.stopAllAgents": "Detener todos los agentes",

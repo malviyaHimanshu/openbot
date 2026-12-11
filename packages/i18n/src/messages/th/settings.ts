@@ -868,6 +868,7 @@ export const messages = {
   "settings.shortcuts.command.back": "ย้อนกลับ",
   "settings.shortcuts.command.forward": "ไปข้างหน้า",
   "settings.shortcuts.command.toggleSidebar": "แสดงหรือซ่อนแถบด้านข้าง",
+  "settings.shortcuts.command.toggleRightPanel": "แสดงหรือซ่อนแผงด้านข้าง",
   "settings.shortcuts.command.showShortcuts": "แสดงปุ่มลัดแป้นพิมพ์",
   "settings.shortcuts.command.openSettings": "เปิดการตั้งค่า",
   "settings.shortcuts.command.stopAllAgents": "หยุดเอเจนต์ทั้งหมด",

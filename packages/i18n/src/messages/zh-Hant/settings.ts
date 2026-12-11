@@ -840,6 +840,7 @@ export const messages = {
   "settings.shortcuts.command.back": "後退",
   "settings.shortcuts.command.forward": "前進",
   "settings.shortcuts.command.toggleSidebar": "顯示或隱藏側邊欄",
+  "settings.shortcuts.command.toggleRightPanel": "顯示或隱藏側面板",
   "settings.shortcuts.command.showShortcuts": "顯示鍵盤快速鍵",
   "settings.shortcuts.command.openSettings": "開啟設定",
   "settings.shortcuts.command.stopAllAgents": "停止所有助手",
