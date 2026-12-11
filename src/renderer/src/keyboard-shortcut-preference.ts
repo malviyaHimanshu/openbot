@@ -8,7 +8,6 @@ import {
   type ShortcutKeyEvent,
   type ShortcutOverrides,
   serializeShortcutOverrides,
-  shortcutAliases,
   shortcutMatches,
   shortcutText,
   withShortcut,
@@ -79,8 +78,7 @@ function currentShortcut(command: ShortcutCommand): ShortcutChord {
 }
 
 export function matchesShortcut(event: ShortcutKeyEvent, command: ShortcutCommand): boolean {
-  if (shortcutMatches(event, currentShortcut(command))) return true;
-  return shortcutAliases(command, overrides(), shortcutEnvironment()).some((key) => shortcutMatches(event, key));
+  return shortcutMatches(event, currentShortcut(command));
 }
 
 export function shortcutLabel(command: ShortcutCommand, translate: (key: AppTextKey) => string): string {

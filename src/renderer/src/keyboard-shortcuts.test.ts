@@ -7,8 +7,6 @@ import {
   type ShortcutChord,
   type ShortcutEnvironment,
   sameShortcut,
-  shortcutAliases,
-  shortcutRefusal,
 } from "@openbot/ui/features/settings/keyboard-shortcuts";
 import { describe, expect, it } from "vitest";
 
@@ -107,26 +105,14 @@ describe("reserved number keys", () => {
   });
 });
 
-describe("panel shortcuts", () => {
-  it("uses Control-Command-S and Control-Command-I on Mac and Control-Alt on other platforms", () => {
-    expect(defaultShortcut("toggleSidebar", mac)).toEqual(key("KeyS", { ctrl: true, meta: true }));
+describe("side panel shortcut", () => {
+  it("uses Control-Command-I on Mac and Control-Alt-I on other platforms", () => {
     expect(defaultShortcut("toggleRightPanel", mac)).toEqual(key("KeyI", { ctrl: true, meta: true }));
-    expect(defaultShortcut("toggleSidebar", windows)).toEqual(key("KeyS", { ctrl: true, alt: true }));
     expect(defaultShortcut("toggleRightPanel", windows)).toEqual(key("KeyI", { ctrl: true, alt: true }));
     expect(defaultShortcut("toggleRightPanel", web)).toEqual(key("KeyI", { ctrl: true, meta: true }));
   });
 
-  it("keeps Command-B for the sidebar while the default stays", () => {
-    expect(shortcutAliases("toggleSidebar", {}, mac)).toEqual([key("KeyB", { meta: true })]);
-    expect(shortcutAliases("toggleSidebar", {}, windows)).toEqual([key("KeyB", { ctrl: true })]);
-    expect(shortcutAliases("toggleRightPanel", {}, mac)).toEqual([]);
-  });
-
-  it("drops Command-B when the sidebar key changes or another command takes it", () => {
-    const changed = { toggleSidebar: key("KeyL", { ctrl: true, meta: true }) };
-    expect(shortcutAliases("toggleSidebar", changed, mac)).toEqual([]);
-    const taken = { searchChat: key("KeyB", { meta: true }) };
-    expect(shortcutRefusal("searchChat", key("KeyB", { meta: true }), {}, mac)).toBeNull();
-    expect(shortcutAliases("toggleSidebar", taken, mac)).toEqual([]);
+  it("keeps Command-B for the sidebar", () => {
+    expect(defaultShortcut("toggleSidebar", mac)).toEqual(key("KeyB", { meta: true }));
   });
 });

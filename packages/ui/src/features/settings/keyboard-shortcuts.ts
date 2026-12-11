@@ -73,19 +73,12 @@ const DEFAULTS: Record<ShortcutCommand, ShortcutDefaults> = {
   focusComposer: both("Escape", { shift: true }),
   back: { mac: chord("BracketLeft", { meta: true }, true), other: chord("ArrowLeft", { alt: true }, false) },
   forward: { mac: chord("BracketRight", { meta: true }, true), other: chord("ArrowRight", { alt: true }, false) },
-  toggleSidebar: {
-    mac: chord("KeyS", { ctrl: true, meta: true }, true),
-    other: chord("KeyS", { ctrl: true, alt: true }, false),
-  },
+  toggleSidebar: both("KeyB", { primary: true }),
   toggleRightPanel: {
     mac: chord("KeyI", { ctrl: true, meta: true }, true),
     other: chord("KeyI", { ctrl: true, alt: true }, false),
   },
   showShortcuts: both("Slash", { primary: true }),
-};
-
-const ALIASES: Partial<Record<ShortcutCommand, ShortcutDefaults>> = {
-  toggleSidebar: both("KeyB", { primary: true }),
 };
 
 // A web page cannot take ⌘T or ⌘W from the browser.
@@ -186,18 +179,6 @@ export function resolveShortcut(
   environment: ShortcutEnvironment,
 ): ShortcutChord {
   return overrides[command] ?? defaultShortcut(command, environment);
-}
-
-export function shortcutAliases(
-  command: ShortcutCommand,
-  overrides: ShortcutOverrides,
-  environment: ShortcutEnvironment,
-): readonly ShortcutChord[] {
-  const alias = overrides[command] ? undefined : ALIASES[command];
-  if (!alias) return [];
-  const key = environment.platform === "darwin" ? alias.mac : alias.other;
-  const taken = SHORTCUT_COMMANDS.some((other) => sameShortcut(resolveShortcut(other, overrides, environment), key));
-  return taken ? [] : [key];
 }
 
 const NAVIGATION_CODES = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Escape"]);
