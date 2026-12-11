@@ -70,6 +70,12 @@ curl --fail --silent --show-error https://signal1.openbot.run/health/turn
 
 Use `signal1.openbot.run`, not `signal.openbot.run`: the entry name can point to `signal2`.
 
+With more than one home, build on one home only. `remote/scripts/signal-image.sh <tag> <build home>
+<home>...` keeps the running image of each home as `openbot-remote-api:before-<tag>`, builds on the
+first home, loads the same image on the others, and checks that each home has the same image layers,
+configuration and commit. On the other homes, run only the `up` commands with `--no-build`. The
+[signal-deploy skill](../.agents/skills/signal-deploy/SKILL.md) gives the order of the homes.
+
 `/health/turn` makes one real UDP allocation on the TURN server of `TURN_HOST` and frees it. It answers
 503 with `turn_full` when coturn refuses the allocation at its quota. The result stays cached for one
 minute. The status page probes it for "Connections".
@@ -85,7 +91,9 @@ The capacity reporter (`capacity-report`) uses the Signal image and sends `signa
 (ANALYTICS.md) every 5 minutes. It reads the coturn metrics on `127.0.0.1:9641` and the Signal metrics
 on `127.0.0.1:9642`. It needs `OPENPANEL_CLIENT_ID` and `OPENPANEL_CLIENT_SECRET` in the host
 `.env.production`, the server client of `apps/auth-api/.env.production`; without them it exits at start
-and stays stopped. Build and start it after `remote-api`, with the same `--build-arg`:
+and stays stopped. Build and start it after `remote-api`, with the same `--build-arg`.
+`signal-image.sh` tags the Signal image as `openbot-remote-capacity-report` instead, so after it
+run only the `up` command:
 
 ```sh
 remote/bin/dotenvx run --overload -f remote/.env.production -fk remote/.env.keys -- \
@@ -204,8 +212,8 @@ peers in about a minute.
 Failover is automatic: see "What moves when a machine stops" below. Each Signal gives its own relay
 first and skips a relay that does not allocate, so a TURN name does not need a change.
 
-After each Signal deployment, stage and build the same commit on `signal2` with the same commands,
-and start `remote-api` there. Send the `curl` checks to `signal2.openbot.run`.
+After each Signal deployment, stage the same commit on `signal2`, load the image of the build home
+with `remote/scripts/signal-image.sh`, and start `remote-api` there with `--no-build`. Send the `curl` checks to `signal2.openbot.run`.
 
 ## Two active Signal machines
 
@@ -297,7 +305,7 @@ stored home, so its clients go to the entry with it.
 
 ## Regional Signal machines
 
-Five Leaseweb VPS machines give hosts far from Helsinki a nearer Signal and TURN relay. Each is a
+Five Leaseweb VPS machines and one Hostinger VPS give hosts far from Helsinki a nearer Signal and TURN relay. Each is a
 home like `a` and `b`, but it never holds the entry while `a` or `b` answers.
 
 | Home | Machine | Address | Names | Place |
@@ -307,6 +315,7 @@ home like `a` and `b`, but it never holds the entry while `a` or `b` answers.
 | `sg` | `openbot-signal-sg` (Leaseweb VPS 12731038, `ap-southeast-1`, same reference) | `172.255.212.149` | `signal-sg`, `turn-sg` | Singapore |
 | `sfo` | `openbot-signal-us-2` (Leaseweb VPS 12737284, SFO-12) | `108.62.160.3` | `signal-sfo`, `turn-sfo` | San Jose |
 | `jp` | `openbot-signal-jp` (Leaseweb VPS 12737308, `ap-northeast-1`, Japan account) | `23.81.40.73` | `signal-jp`, `turn-jp` | Tokyo |
+| `br` | Hostinger VPS `srv2254010` (4 cores, 16 GB) | `189.12.113.37` | `signal-br`, `turn-br` | Campinas (São Paulo) |
 
 The AU plan has a 5 TB monthly traffic pack, and the US, SG, SFO and JP plans have 30 TB. Only the outgoing
 traffic counts against it: Leaseweb bills a VPS on its outgoing traffic only, and calculates the
@@ -317,6 +326,7 @@ traffic goes out too, so it counts. To see the traffic, use `leaseweb-pool.ts tr
 each VPS this month, from the Leaseweb metrics, and the part of its pack that out used; see
 [hosted servers](hosted-servers.md#leaseweb-references)), or add up `network_out_bytes` of
 `signal_capacity` (ANALYTICS.md) by `turn_host`. On 2026-11-18 the two gave the same numbers for AU.
+The traffic limit of the Hostinger BR plan is not recorded; read it in the Hostinger panel.
 
 Setup of each machine (Ubuntu 26.04):
 

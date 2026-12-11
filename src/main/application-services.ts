@@ -29,7 +29,7 @@ import type {
 } from "@openbot/contracts/ipc";
 import {
   agentBrowserProfile,
-  agentMemoryEnabled,
+  agentOpenBotMemoryActive,
   type ChannelCommand,
   DEFAULT_APP_LANGUAGE,
   DEFAULT_DYNAMIC_ISLAND_PREFERENCE,
@@ -62,7 +62,7 @@ import { ANALYTICS_GENERATIONS, openPanelTransport, ReportQueue } from "@openbot
 import { fileReportStorage } from "@openbot/telemetry/node";
 import { makeWASocket } from "@openbot/whatsapp/baileys";
 import { makeOpenBotSignalRepository } from "@openbot/whatsapp/signal-repository";
-import { Effect, Fiber, ManagedRuntime, Schema } from "effect";
+import { Effect, Fiber, ManagedRuntime, Schema, Semaphore } from "effect";
 import {
   app,
   autoUpdater,
@@ -292,12 +292,15 @@ import {
   type ExternalLinkPreferenceStore,
 } from "./external-link-opener";
 import { feedbackFacts, feedbackSender } from "./feedback";
+import { geminiLiveHost } from "./gemini-live-host";
 import { githubAppConfig } from "./github-connector-config";
 import { GitHubConnectorService } from "./github-connector-service";
 import { GitHubConnectorStore } from "./github-connector-store";
 import { GitHubRelay, receiveGitHubDelivery } from "./github-relay";
 import { createGitHubRest, type WorkflowGitHubDirectory, workflowGitHubDirectory } from "./github-rest";
 import { githubSkillSource } from "./github-skill-source";
+import { GoogleAppsAllowance, type GoogleAppsUsageControl, googleAppsCreditsClient } from "./google-apps-allowance";
+import { googleSignIn } from "./google-token-broker";
 import { hermesRoot } from "./hermes-import-reader";
 import { HermesImportService } from "./hermes-import-service";
 import { HermesInstaller } from "./hermes-installer";
@@ -346,6 +349,7 @@ import { LicenseDesktopService } from "./license-service";
 import { LinkAccountService } from "./link-account-service";
 import { LinkAccountStore } from "./link-account-store";
 import { relaunchApp } from "./linux-appimage-relaunch";
+import { type HyprlandWorkAreas, watchHyprlandWorkAreas } from "./linux-hyprland-overlay";
 import {
   aboveAppsWindowKind,
   ozonePlatformArguments,
@@ -501,6 +505,7 @@ import { AGENT_PROCESS_VARIABLE, agentProcessEnvironment, ServerMemory } from ".
 import { ServerMode, type ServerModeEnvironment } from "./server-mode";
 import { ServerPersonalityPreferenceStore } from "./server-personality-preference-store";
 import { ServerSetupPage } from "./server-setup-page";
+import { ServerSharedInstructionsPreferenceStore } from "./server-shared-instructions-preference-store";
 import { SERVER_TIMEZONE_PREFERENCE_FILE, ServerTimezonePreferenceStore } from "./server-timezone-preference-store";
 import { SERVER_USAGE_PATH, ServerUsageReporter } from "./server-usage-reporter";
 import {
@@ -523,6 +528,7 @@ import { workBlockingStuckSetupRestart } from "./stuck-setup-restart";
 import { AGENT_CERTIFICATES_FILE, agentCertificateEnvironment } from "./system-certificates";
 import { createSystemCliTracker } from "./system-cli-tracker";
 import { mcpSignInSharedWithOthers } from "./team-api/mcp-member-access";
+import type { TeamApiGeminiLiveVoice } from "./team-api/route-gemini-live-voice";
 import { LEGACY_TEAM_STORE_FILE, TEAM_STORE_FILE, TeamStore } from "./team-store";
 import { TeamWebRtcBridge } from "./team-webrtc-bridge";
 import { TeamWebRtcClientTransport } from "./team-webrtc-client-transport";
@@ -579,6 +585,7 @@ import { visibleWatchChannels, WatchRelayCommands } from "./watch-relay-commands
 import { createWatchRelayWantedStore, loadWatchRelayKey } from "./watch-relay-key";
 import { WatchRelayService } from "./watch-relay-service";
 import { WatchWidgetPushFailure, WatchWidgetPushService } from "./watch-widget-push";
+import { hostWebhookDomain, WEBHOOK_DOMAIN_PREFERENCE_FILE } from "./webhook-domain";
 import { WEBHOOK_EVENT_FILES_DIRECTORY, webhookEventFiles } from "./webhook-event-files";
 import { WebhookRelay } from "./webhook-relay";
 import { windowsGpuChoiceAtStart, windowsGpuRelaunchArguments } from "./windows-gpu-recovery";
@@ -617,10 +624,12 @@ const SIDEBAR_PINS_FILE = "openbot-sidebar-pins-v1.json";
 const HOST_TURN_LIMITS_PREFERENCE_FILE = "openbot-host-turn-limits-v1.json";
 const HOST_AGENT_LIMIT_PREFERENCE_FILE = "openbot-host-agent-limit-v1.json";
 const SERVER_PERSONALITY_PREFERENCE_FILE = "openbot-server-personality-v1.json";
+const SERVER_SHARED_INSTRUCTIONS_PREFERENCE_FILE = "openbot-server-shared-instructions-v1.json";
 const PROMPT_CACHE_TTL_PREFERENCE_FILE = "openbot-prompt-cache-ttl-v1.json";
 const CLAUDE_USER_SETUP_PREFERENCE_FILE = "openbot-claude-user-setup-v1.json";
 const CACHE_EXPIRY_COMPACTION_PREFERENCE_FILE = "openbot-cache-expiry-compaction-v1.json";
 const MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE = "openbot-media-approval-credits-v1.json";
+const GOOGLE_APPS_USAGE_PREFERENCE_FILE = "openbot-google-apps-usage-v1.json";
 const CREDIT_ASKS_MUTED_PREFERENCE_FILE = "openbot-credit-asks-muted-v1.json";
 const CRM_PREFERENCE_FILE = "openbot-crm-v1.json";
 const CLAUDE_COMPACT_WINDOW_PREFERENCE_FILE = "openbot-claude-compact-window-v1.json";
@@ -845,10 +854,12 @@ export interface ApplicationServices {
   hostTurnLimits: HostTurnLimitsPreferenceStore;
   hostAgentLimit: HostAgentLimitSetting;
   serverPersonality: ServerPersonalityPreferenceStore;
+  serverSharedInstructions: ServerSharedInstructionsPreferenceStore;
   promptCacheTtl: PromptCacheTtlPreferenceStore;
   claudeUserSetup: ClaudeUserSetupControl;
   cacheExpiryCompaction: CacheExpiryCompactionControl;
   mediaApprovalCredits: MediaApprovalCreditsControl;
+  googleAppsUsage: GoogleAppsUsageControl;
   creditAsks: CreditAsksControl;
   contextCompactionSizes: ContextCompactionSizesControl;
   providerEnvironment: ProviderEnvironmentControl;
@@ -896,8 +907,10 @@ export interface ApplicationServices {
   hostVoiceModel: HostVoiceModelService;
   speech: VoiceSpeechService;
   voiceServer: VoiceServerService;
+  geminiLive: TeamApiGeminiLiveVoice;
   dynamicIsland: DynamicIslandWindowController;
   agentDock: AgentDockWindowController;
+  hyprlandWorkAreas: HyprlandWorkAreas | null;
   agentTerminals: AgentTerminals;
   cuaDriver: CuaDriverRuntime;
   computerUseHighlight: ComputerUseHighlightController;
@@ -1194,6 +1207,10 @@ export async function createApplicationServices({
   const pointerForwarding =
     windowKind === "tool" ? new PointerForwardingGate(() => screen.getCursorScreenPoint()) : null;
   const topmost = windowKind === "tool" ? new WindowsTopmostKeeper() : null;
+  const hyprlandWorkAreas = windowKind === "x11" ? watchHyprlandWorkAreas(process.env) : null;
+  if (hyprlandWorkAreas)
+    teardown.push(TEARDOWN_ORDER.dynamicIsland, "the Hyprland work areas", () => hyprlandWorkAreas.dispose());
+  const overlayScreen = hyprlandWorkAreas?.screen(screen) ?? screen;
   const dynamicIsland = new DynamicIslandWindowController({
     windowKind,
     preferencePath: join(app.getPath("userData"), DYNAMIC_ISLAND_PREFERENCE_FILE),
@@ -1202,8 +1219,8 @@ export async function createApplicationServices({
       : {}),
     createWindow: createDynamicIslandWindow,
     loadWindow: (window, display) => loadDynamicIslandRenderer(window, display, appVariant),
-    getDisplays: () => screen.getAllDisplays(),
-    getPrimaryDisplay: () => screen.getPrimaryDisplay(),
+    getDisplays: () => overlayScreen.getAllDisplays(),
+    getPrimaryDisplay: () => overlayScreen.getPrimaryDisplay(),
     getMainWindow: windows.getMainWindow,
     getFocusedWindow: () => BrowserWindow.getFocusedWindow(),
     ensureMainWindow: windows.ensureMainWindow,
@@ -1247,7 +1264,7 @@ export async function createApplicationServices({
     windowKind,
     createWindow: createAgentDockWindow,
     loadWindow: loadAgentDockRenderer,
-    screen,
+    screen: overlayScreen,
     getMainWindow: windows.getMainWindow,
     ensureMainWindow: windows.ensureMainWindow,
     presentMainWindow: showMainWindow,
@@ -1585,11 +1602,12 @@ export async function createApplicationServices({
   });
   let browserProxyStatusChanged = () => {};
   let agentBrowserProfiles: BrowserProfileService | null = null;
+  let browserMemberName: (memberId: string) => string | null = () => null;
   let crmHandle: CrmHandle | null = null;
   const agentThreads = new AgentThreadStore(store.database);
   const agentMemoryOn = (agentId: string) => {
     const agent = store.get(agentId);
-    return agent === undefined || agentMemoryEnabled(agent);
+    return agent === undefined || agentOpenBotMemoryActive(agent);
   };
   const browser = new BrowserHost(mainWindow, store.downloadsRoot, join(app.getPath("userData"), BROWSER_STATE_FILE), {
     memoryLow: () => (hostMemory?.level() ?? "ok") !== "ok",
@@ -1604,8 +1622,11 @@ export async function createApplicationServices({
     profileProxy: (profileId) => browserProxyConnection(browserProxyStore, browserProxyCipher, profileId),
     onProxyStatusChanged: () => browserProxyStatusChanged(),
     computerExit: (memberId) => browserEgress.exit(memberId),
+    computerOnline: (memberId) => browserEgress.online(memberId),
+    computerName: (memberId) => browserMemberName(memberId),
     quitShortcut: (input) => windows.handleQuitShortcut(mainWindow, input),
     pagePreload: join(__dirname, "../preload/browserPage.cjs"),
+    serviceWorkerPreload: join(__dirname, "../preload/browserServiceWorker.cjs"),
     siteMemories: (agentId, hostname) =>
       agentMemoryOn(agentId)
         ? siteMemoryStore
@@ -1729,6 +1750,9 @@ export async function createApplicationServices({
   const serverPersonality = new ServerPersonalityPreferenceStore(
     join(app.getPath("userData"), SERVER_PERSONALITY_PREFERENCE_FILE),
   );
+  const serverSharedInstructions = new ServerSharedInstructionsPreferenceStore(
+    join(app.getPath("userData"), SERVER_SHARED_INSTRUCTIONS_PREFERENCE_FILE),
+  );
   const promptCacheTtl = new PromptCacheTtlPreferenceStore(
     join(app.getPath("userData"), PROMPT_CACHE_TTL_PREFERENCE_FILE),
   );
@@ -1742,6 +1766,13 @@ export async function createApplicationServices({
     join(app.getPath("userData"), MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE),
   );
   const creditAsksMuted = createCreditAsksMutedStore(join(app.getPath("userData"), CREDIT_ASKS_MUTED_PREFERENCE_FILE));
+  const googleAppsAllowance = new GoogleAppsAllowance({
+    path: join(app.getPath("userData"), GOOGLE_APPS_USAGE_PREFERENCE_FILE),
+    credits: googleAppsCreditsClient(
+      () => ingressHostId(),
+      (hostId, path, init, decoder) => centralAuth.requestAsHost(hostId, path, init, decoder),
+    ),
+  });
   const mediaApprovalCreditsSetting = mediaApprovalCreditsControl(mediaApprovalCredits, () =>
     service.recheckCreditsHolds(),
   );
@@ -1795,10 +1826,12 @@ export async function createApplicationServices({
       hostSignalHome.load(),
       hostTurnLimits.load(),
       serverPersonality.load(),
+      serverSharedInstructions.load(),
       promptCacheTtl.load(),
       claudeUserSetup.load(),
       cacheExpiryCompaction.load(),
       mediaApprovalCredits.load(),
+      googleAppsAllowance.load(),
       creditAsksMuted.load(),
       crmPreference.load(),
       claudeCompactWindow.load(),
@@ -2021,12 +2054,41 @@ export async function createApplicationServices({
   if (mcpOAuthRedirect) {
     teardown.push(TEARDOWN_ORDER.mcpOAuthRedirect, "the MCP sign-in listener", () => mcpOAuthRedirect.close());
   }
+  const googleHostReady = (): boolean => {
+    const hostId = ingressHostId();
+    return hostId !== null && centralAuth.hostSiteCredential(hostId) !== null;
+  };
+  const googleHostLock = Semaphore.makeUnsafe(1);
+  const setUpGoogleHost = Effect.fn("GoogleSignIn.setUpHost")(function* () {
+    if (googleHostReady()) return;
+    if (centralAuth.getState().status !== "signed_in")
+      return yield* Effect.fail(new Error(sourceText("error.backend.googleSignInNeedsAccount")));
+    yield* host
+      .register()
+      .pipe(
+        Effect.catch((failure) =>
+          Effect.sync(() =>
+            logger.warn("This host could not be registered for the Google sign-in.", toLogValue(failure)),
+          ),
+        ),
+      );
+    if (!googleHostReady()) return yield* Effect.fail(new Error(sourceText("error.backend.googleSignInUnavailable")));
+  });
+  const mcpGoogleSignIn = googleSignIn({
+    prepare: () => googleHostLock.withPermit(setUpGoogleHost()),
+    ticket: async (signal) => {
+      const hostId = ingressHostId();
+      return hostId ? Effect.runPromise(centralAuth.issueRemoteHostTicket(hostId), { signal }) : null;
+    },
+  });
+  mcpGoogleSignIn?.usage.useAppsMeter(googleAppsAllowance);
   const mcpOAuth = new McpOAuth({
     storage: mcpOAuthStore,
     openExternal: openLink,
     redirectUrl: mcpOAuthRedirect?.redirectUrl ?? MCP_OAUTH_REDIRECT_URL,
     deepLinkRedirectUrl: mcpOAuthDeepLink,
     logger: createOpenBotLogger("mcp-oauth"),
+    ...(mcpGoogleSignIn ? { googleSignIn: mcpGoogleSignIn } : {}),
   });
   mcpOAuthAuthority = mcpOAuth;
   teardown.push(TEARDOWN_ORDER.mcpOAuth, "MCP token refresh", () => Effect.runPromise(mcpOAuth.close()));
@@ -2384,6 +2446,11 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.conversationSearch, "the conversation search worker", () =>
     Effect.runPromise(conversationSearch.close()),
   );
+  const geminiLiveKeys = new VoiceApiKeyStore({
+    path: join(app.getPath("userData"), "gemini-live-key.json"),
+    cipher: secretCipher,
+  });
+  await runCauseEffect(geminiLiveKeys.load());
   const service: AgentService = new AgentService({
     store,
     mailbox,
@@ -2453,6 +2520,7 @@ export async function createApplicationServices({
       const config = service.listMcpServers().find((saved) => catalogPluginSlug(saved, listed, homedir()) === appId);
       return config ? { config, setupSteps: server.setupSteps } : null;
     },
+    listedMarketplaceApps: () => pluginCatalog.slugs(),
     passwordManagerConnected: (manager) => {
       if (manager === "onepassword") return onePasswordConnector.connected();
       if (manager === "bitwarden") return bitwardenConnector.connected();
@@ -2580,6 +2648,8 @@ export async function createApplicationServices({
         mcpServerOwners.remove(mcpServerId).pipe(Effect.andThen(mcpAccessStore.remove(mcpServerId))),
     },
     reviewSkills: (agentId) => skills.listInstalledForChatTags(agentId),
+    geminiLiveKey: () => geminiLiveKeys.get(),
+    geminiLiveFetch: (input, init) => net.fetch(input, init),
     reviewSkillsFull: (agentId) =>
       skills.lockedSkillIds(agentId).pipe(Effect.map((ids) => ids.length >= INPUT_LIMITS.agentSkills)),
     routineFlowTools: () => routineFlowRuntime,
@@ -2597,6 +2667,7 @@ export async function createApplicationServices({
     },
     skillLearner: () => localSkillLearner(skills),
     responseStyle: () => serverPersonality.responseStyle(),
+    sharedInstructions: () => serverSharedInstructions.get(),
     timezone: () => serverTimezone.effective(),
     chosenTimezone: () => serverTimezone.get().timezone,
     extraRoutineSources: () => (workflowTriggers ? [workflowTriggers] : []),
@@ -2628,6 +2699,7 @@ export async function createApplicationServices({
     Effect.runPromise(agentTerminals.dispose()),
   );
   serverPersonality.onChange(() => service.responseStyleChanged());
+  serverSharedInstructions.onChange(() => service.sharedInstructionsChanged());
   hostTurnLimits.onChange(() => service.turnLimitsChanged());
   let skillRevision = skillLearning.get().mode === "automatic";
   skillLearning.onChange(({ mode }) => {
@@ -2662,7 +2734,8 @@ export async function createApplicationServices({
     root: store.automationRoot,
     listAgents: () => service.listAgents(),
     agentDefaults: () => agentDefaults.get(),
-    listModels: () => service.listModels(),
+    agentModels: (choice) => service.agentModels(choice),
+    poolModel: (provider, model) => service.poolModel(provider, model),
     providerStatuses: () => service.getStatus().providers ?? [],
     listRoutines: (agentId) => service.listRoutines(agentId),
     runRoutine: (input) => service.runRoutineFromAutomation(input),
@@ -3112,7 +3185,12 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.machineAlerts, "the machine alert check", () => machineAlerts.close());
   ingressHostId = () => teamStore.getIdentity()?.serverId ?? null;
   signalIngress.reconnect();
+  const webhookDomain = hostWebhookDomain(join(app.getPath("userData"), WEBHOOK_DOMAIN_PREFERENCE_FILE), (url, init) =>
+    net.fetch(url, { ...init, credentials: "omit", cache: "no-store" }),
+  );
+  await runCauseEffect(webhookDomain.load());
   const webhookRelay = new WebhookRelay({
+    domain: () => webhookDomain.domain.get(),
     account: centralAuth,
     ingress: signalIngress,
     hostId: () => teamStore.getIdentity()?.serverId ?? null,
@@ -3159,6 +3237,7 @@ export async function createApplicationServices({
     },
     cipher: secretCipher,
     relay: webhookRelay,
+    domain: webhookDomain.domain,
     eventFiles: webhookFiles,
     accountPrincipal: webhookPrincipal,
     onDelivery: (report) => reportWebhookDelivery?.(report),
@@ -3254,7 +3333,6 @@ export async function createApplicationServices({
     }),
   );
   const agentAdminSettings = createAgentAdminSettings({ agents: service, approvalAutomation });
-  const agentHostSettings = createAgentHostSettings({ agents: service, busyMessageMode, agentDefaults });
   const agentDefaultsSettings = createAgentDefaultsSettings({ agents: service, agentDefaults, busyMessageMode });
   const agentFolders = createAgentFolders({ service, userDataPath: app.getPath("userData") });
   const channelFolders = createChannelFolders({
@@ -3263,16 +3341,17 @@ export async function createApplicationServices({
     browse: agentFolders.browse,
   });
   const agentInstructions = createAgentInstructionsFiles(service);
+  browserMemberName = (memberId) => {
+    const member = teamStore.getMember(memberId);
+    return member?.name || member?.username || null;
+  };
   const browserProfiles = createBrowserProfileService({
     store: browserProfileStore,
     proxies: browserProxyStore,
     cipher: browserProxyCipher,
     agents: service,
     browser,
-    memberName: (memberId) => {
-      const member = teamStore.getMember(memberId);
-      return member ? (member.name ?? member.username) : null;
-    },
+    memberName: (memberId) => browserMemberName(memberId),
     computerOnline: (memberId) => browserEgress.online(memberId),
     onChanged: () => service.notifyBrowserProfilesChanged(),
   });
@@ -3464,6 +3543,10 @@ export async function createApplicationServices({
     serverPreferences: {
       timezone: { get: () => serverTimezone.get().timezone, set: (timezone) => serverTimezone.set(timezone) },
       personality: { get: () => serverPersonality.get(), set: (personality) => serverPersonality.set(personality) },
+      sharedInstructions: {
+        get: () => serverSharedInstructions.get(),
+        set: (instructions) => serverSharedInstructions.set(instructions),
+      },
       busyMessageMode: { get: () => busyMessageMode.get(), set: (mode) => busyMessageMode.set(mode) },
       agentDefaults: {
         get: () => agentDefaults.get(),
@@ -3518,6 +3601,10 @@ export async function createApplicationServices({
           return { turnLimit, agentTaskLimit };
         },
         set: (limits) => hostTurnLimits.set(limits),
+      },
+      googleAppsUsage: {
+        get: () => googleAppsAllowance.transferState(),
+        set: (state) => googleAppsAllowance.receiveTransfer(state),
       },
     },
     appVersion: app.getVersion(),
@@ -3630,6 +3717,7 @@ export async function createApplicationServices({
     memberServersLimited: () => mcpAccessStore.memberServersLimited(),
     limitMemberServers: (limits) => mcpAccessStore.limitMemberServers(limits),
   };
+  const agentHostSettings = createAgentHostSettings({ agents: service, busyMessageMode, agentDefaults, mcpAccess });
   const remoteDesktopRuntimeCredentials = { username: "openbot", password: randomBytes(32).toString("base64url") };
   const attachmentPreviews = new AttachmentPreviews(join(app.getPath("userData"), "attachment-previews"));
   const resolveHostOwner = () => {
@@ -3703,6 +3791,7 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.watchRelay, "the Apple Watch relay", () => Effect.runPromise(watchRelay.dispose()));
   let liveActivityOverSocket: (push: LiveActivityRelayPush) => Effect.Effect<HostLiveActivityResult | null> = () =>
     Effect.succeed(null);
+  const geminiLive = geminiLiveHost(service, geminiLiveKeys);
   const host = new HostService({
     watchRelay,
     pluginCatalogLoaded: () => pluginCatalog.loaded(),
@@ -3757,6 +3846,7 @@ export async function createApplicationServices({
         return () => service.off("liveVoice", listener);
       },
     },
+    geminiLive,
     clientBrowser,
     voiceTranscription: {
       transcribe: (audio) => {
@@ -3806,6 +3896,7 @@ export async function createApplicationServices({
     agentAccess,
     serverAudit,
     agentTasks: service,
+    workflowBuilder: service,
     browserProfiles,
     focusUse: hostedServer !== null,
     agentCount: () => store.agentCount(),
@@ -3865,6 +3956,7 @@ export async function createApplicationServices({
         : {}),
       ...(serverModeEnvironment && !hostedServer ? { ownerTransfer: true as const } : {}),
       personality: serverPersonality,
+      sharedInstructions: serverSharedInstructions,
       memoryLimit: agentMemoryLimitSetting,
       memoryReview,
       skillLearning,
@@ -3874,6 +3966,7 @@ export async function createApplicationServices({
       claudeUserSetup: claudeUserSetupSetting,
       cacheExpiryCompaction: cacheExpiryCompactionSetting,
       mediaApprovalCredits: mediaApprovalCreditsSetting,
+      googleAppsUsage: googleAppsAllowance,
       creditAsks,
       claudeCompactWindow: claudeCompactWindowSetting,
       contextCompactionSizes: contextCompactionSizesSetting,
@@ -5131,10 +5224,12 @@ export async function createApplicationServices({
     hostTurnLimits,
     hostAgentLimit,
     serverPersonality,
+    serverSharedInstructions,
     promptCacheTtl,
     claudeUserSetup: claudeUserSetupSetting,
     cacheExpiryCompaction: cacheExpiryCompactionSetting,
     mediaApprovalCredits: mediaApprovalCreditsSetting,
+    googleAppsUsage: googleAppsAllowance,
     creditAsks,
     contextCompactionSizes: contextCompactionSizesSetting,
     providerEnvironment: providerEnvironmentSetting,
@@ -5187,8 +5282,10 @@ export async function createApplicationServices({
     hostVoiceModel,
     speech,
     voiceServer,
+    geminiLive,
     dynamicIsland,
     agentDock,
+    hyprlandWorkAreas,
     agentTerminals,
     cuaDriver,
     computerUseHighlight,

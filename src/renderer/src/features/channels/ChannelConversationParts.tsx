@@ -32,6 +32,7 @@ export interface ChannelRoutineHost {
   routineRecovery: () => boolean;
   webhookTests: () => boolean;
   webhookSenderSecret: () => boolean;
+  webhookDomain: () => boolean;
 }
 
 function useOpenChannel(channelId: string) {
@@ -63,6 +64,7 @@ function useWaitText(channelId: string) {
         ? t("channel.conversation.waitPlace", { name, working: format.list(working) })
         : t("channel.conversation.waitFull", { name });
     }
+    if (wait.reason === "agent-working") return t("channel.conversation.waitWork", { name });
     return wait.channelId === channelId
       ? t("channel.conversation.waitHere", { name })
       : t("queue.hold.named", { name, channel: wait.channelName });
@@ -394,6 +396,8 @@ export function ChannelSettingsPane(
             props.routines.routineRecovery(),
             props.routines.webhookTests(),
             props.routines.webhookSenderSecret(),
+            false,
+            props.routines.webhookDomain(),
           )
         : undefined);
     return eventApi ? eventRoutinesPort({ kind: "channel", id: props.channelId }, eventApi, legacy) : legacy;

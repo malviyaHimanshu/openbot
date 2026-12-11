@@ -16,6 +16,7 @@ import {
 } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
 import { browserViewStreamSessionId } from "@openbot/contracts/team-protocol/browser-view-v1";
 import { TEAM_PROTOCOL_CAPABILITY_LIMITS } from "@openbot/contracts/team-protocol/capability-limits";
+import { CHANNEL_TASK_STARTS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-task-starts-v1";
 import { readTeamClientKind, TEAM_CLIENT_KIND_HEADER } from "@openbot/contracts/team-protocol/client-kind-v1";
 import {
   AGENT_ERROR_LINK_CAPABILITY,
@@ -49,6 +50,10 @@ import {
   TEAM_VIDEO_GENERATION_CAPABILITY,
 } from "@openbot/contracts/team-protocol/current";
 import { toWireAgentKeysObjectForPath } from "@openbot/contracts/team-protocol/current-agent-keys";
+import {
+  INLINE_FILE_BODIES_CAPABILITY,
+  INLINE_FILE_BODY_MAX_BYTES,
+} from "@openbot/contracts/team-protocol/inline-file-bodies-v1";
 import {
   LARGE_AGENT_LISTS_CAPABILITY,
   LARGE_AGENT_LISTS_CLOSE_REASON,
@@ -180,6 +185,7 @@ const MAXIMUM_BUFFERED_EVENTS = 2_000;
 const MAXIMUM_PENDING_SYNC_CONTROLS = 256;
 const MAXIMUM_BUFFERED_EVENT_CHARACTERS = 32 * 1024 * 1024;
 const MAXIMUM_KEPT_RESPONSES = 1_000;
+const INLINE_FILE_BODY_PEER_BUDGET_BYTES = 256 * 1024;
 const MAXIMUM_KEPT_RESPONSE_CHARACTERS = 4 * 1024 * 1024;
 const MAXIMUM_DESKTOP_STREAMS = 6;
 
@@ -235,6 +241,8 @@ export class TeamWebRtcHostPeer {
   readonly #responses = new Map<string, string>();
   #responseCharacters = 0;
   readonly #responsesInFlight = new Map<string, Fiber.Fiber<string, RemoteWorkflowError>>();
+  readonly #inlineBodies = new Map<string, number>();
+  #inlineBodyBytes = 0;
   readonly #events = new Map<number, string>();
   #eventCharacters = 0;
   #peerCapabilities = new Set<string>();
@@ -684,10 +692,27 @@ export class TeamWebRtcHostPeer {
         if (this.#responsesInFlight.get(inFlightKey) === pending) this.#responsesInFlight.delete(inFlightKey);
       });
     }
-    const response = yield* Fiber.join(responseOperation);
-    if (this.#peerId !== peerId || this.#localSessionId !== sessionId) return;
-    yield* HostPeerTransport.use((transport) => transport.send(peerId, "rpc", response));
+    yield* Effect.gen({ self: this }, function* () {
+      const response = yield* Fiber.join(responseOperation);
+      if (this.#peerId !== peerId || this.#localSessionId !== sessionId) return;
+      yield* HostPeerTransport.use((transport) => transport.send(peerId, "rpc", response));
+    }).pipe(Effect.ensuring(Effect.sync(() => this.#releaseInlineBody(request.requestId))));
   });
+
+  #holdInlineBody(requestId: string, bytes: number): boolean {
+    if (this.#inlineBodies.has(requestId) || this.#inlineBodyBytes + bytes > INLINE_FILE_BODY_PEER_BUDGET_BYTES)
+      return false;
+    this.#inlineBodies.set(requestId, bytes);
+    this.#inlineBodyBytes += bytes;
+    return true;
+  }
+
+  #releaseInlineBody(requestId: string): void {
+    const bytes = this.#inlineBodies.get(requestId);
+    if (bytes === undefined) return;
+    this.#inlineBodies.delete(requestId);
+    this.#inlineBodyBytes -= bytes;
+  }
 
   #keepResponse(requestId: string, response: string): void {
     this.#forgetResponse(requestId);
@@ -921,11 +946,27 @@ export class TeamWebRtcHostPeer {
           }
           if (response.status !== 204 && (isFile || !contentType.includes("json"))) {
             const name = contentDispositionFileName(response.headers.get("content-disposition"), "remote-file");
+            const mimeType = contentType || "application/octet-stream";
+            const declaredSize = declaredContentLength(response.headers.get("content-length"));
+            if (
+              peerCapabilities.has(INLINE_FILE_BODIES_CAPABILITY) &&
+              declaredSize !== undefined &&
+              declaredSize <= INLINE_FILE_BODY_MAX_BYTES &&
+              this.#holdInlineBody(requestId, declaredSize)
+            ) {
+              const bytes = Buffer.from(yield* remoteCall(() => response.arrayBuffer()));
+              const answer: TeamProtocolV2Json = {
+                status: response.status,
+                body: null,
+                file: { name, mimeType, size: bytes.byteLength, inline: bytes.toString("base64") },
+              };
+              return answer;
+            }
             const { transferId, size } = yield* this.#files.sendStream(peerId, {
               name,
-              mimeType: contentType || "application/octet-stream",
+              mimeType,
               body: response.body ?? [],
-              expectedSize: declaredContentLength(response.headers.get("content-length")),
+              expectedSize: declaredSize,
               requestId:
                 protocol >= TEAM_PROTOCOL_V10 && peerCapabilities.has(FILE_REQUEST_ID_CAPABILITY)
                   ? requestId
@@ -934,7 +975,7 @@ export class TeamWebRtcHostPeer {
             return {
               status: response.status,
               body: null,
-              file: { transferId, name, mimeType: contentType || "application/octet-stream", size },
+              file: { transferId, name, mimeType, size },
             };
           }
           const responseOptions = {
@@ -947,6 +988,7 @@ export class TeamWebRtcHostPeer {
             channelSeenSubtasks: peerCapabilities.has(CHANNEL_SEEN_SUBTASKS_CAPABILITY),
             channelTaskWaits: peerCapabilities.has(CHANNEL_TASK_WAITS_CAPABILITY),
             channelTaskWaitsV2: peerCapabilities.has(CHANNEL_TASK_WAITS_V2_CAPABILITY),
+            channelTaskStarts: peerCapabilities.has(CHANNEL_TASK_STARTS_CAPABILITY),
             mcpManyServers: peerCapabilities.has(MCP_MANY_SERVERS_CAPABILITY),
             providerManyAccounts: peerCapabilities.has(PROVIDER_MANY_ACCOUNTS_CAPABILITY),
             providerManyAccountsV2: peerCapabilities.has(PROVIDER_MANY_ACCOUNTS_V2_CAPABILITY),

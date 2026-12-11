@@ -1,9 +1,10 @@
 {
-  "version": "0.86.1",
+  "version": "0.88.0",
   "highlights": [
-    "Update your joined server to 0.86.1 to connect WhatsApp agents there.",
-    "Connect up to 5 WhatsApp agents with their API keys, each with its own OpenBot agent.",
-    "Linking a WhatsApp number as a device is now the legacy way, and a linked number keeps working.",
-    "An agent can check the status of its teammates again when a queued message is damaged."
+    "Update your joined server to 0.88.0 to use the new server features.",
+    "Chat with the workflow builder next to the workflow canvas, and see each step that it changes.",
+    "Talk to any agent with Gemini Live voice: turn it on in Settings > Voice and add your Gemini API key.",
+    "The Usage page shows how much your ChatGPT, Claude, Gemini and Grok plans save compared with API prices.",
+    "A long chat no longer gets slow after you scroll far up and back down."
   ]
 }
